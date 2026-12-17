@@ -1,0 +1,56 @@
+# Замените YOUR_GITHUB_NAME/YOUR_REPO на данные репозитория клиента
+backend:
+  name: github
+  repo: YOUR_GITHUB_NAME/YOUR_REPO
+  branch: main
+
+locale: ru
+media_folder: images
+public_folder: /images
+
+collections:
+  - name: site
+    label: Сайт
+    files:
+      - name: main
+        label: Все тексты и цены
+        file: content/site.json
+        fields:
+          - { label: "Название вкладки браузера", name: site_title, widget: string }
+          - { label: "Название барбершопа", name: name, widget: string }
+          - { label: "Надпись над заголовком", name: hero_eyebrow, widget: string }
+          - { label: "Главный заголовок", name: hero_title, widget: string }
+          - { label: "Подзаголовок", name: hero_lead, widget: text }
+          - label: "Часы работы на главной"
+            name: hours
+            widget: list
+            fields:
+              - { label: "Дни", name: days, widget: string }
+              - { label: "Время", name: time, widget: string }
+          - { label: "Подпись под часами", name: hours_note, widget: string }
+          - label: "Преимущества"
+            name: advantages
+            widget: list
+            fields:
+              - { label: "Заголовок", name: title, widget: string }
+              - { label: "Текст", name: text, widget: text }
+          - label: "Услуги и цены"
+            name: services
+            widget: list
+            fields:
+              - { label: "Название", name: name, widget: string }
+              - { label: "Цена", name: price, widget: string }
+              - { label: "Описание", name: desc, widget: string }
+              - { label: "Длительность", name: duration, widget: string }
+          - label: "Мастера"
+            name: team
+            widget: list
+            fields:
+              - { label: "Имя", name: name, widget: string }
+              - { label: "Должность", name: role, widget: string }
+              - { label: "О мастере", name: text, widget: text }
+          - { label: "Телефон", name: phone, widget: string }
+          - { label: "Telegram (без @)", name: telegram, widget: string }
+          - { label: "Адрес", name: address, widget: string }
+          - { label: "Часы работы (контакты)", name: work_hours, widget: string }
+          - { label: "Подпись внизу сайта", name: footer, widget: string }

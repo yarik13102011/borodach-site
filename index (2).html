@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Барбершоп</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky top bar, hash-routed views (home, services, team, contacts), striped barber-pole rule as the one signature detail. */
+:root {
+  --bg: #f4f2ed;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6762;
+  --line: #dcd8cf;
+  --accent: #b23a2e;
+  --accent-ink: #ffffff;
+  --navy: #213a5c;
+  --font-display: "Oswald", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121715; --surface: #1b2220; --ink: #eeeae1; --muted: #a2aca6;
+    --line: #2d3732; --accent: #d9604f; --accent-ink: #1a0d0b; --navy: #7fa3d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1b2220; --ink: #eeeae1; --muted: #a2aca6;
+  --line: #2d3732; --accent: #d9604f; --accent-ink: #1a0d0b; --navy: #7fa3d6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); text-transform: uppercase; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); text-transform: uppercase; }
+h3 { font-size: 1.3rem; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: .12em; text-decoration: none; text-transform: uppercase; }
+.logo span { color: var(--accent); }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a { text-decoration: none; padding: 8px 12px; border-radius: 4px; font-weight: 500; font-size: .95rem; color: var(--muted); }
+nav a:hover { color: var(--ink); }
+nav a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+
+.pole { height: 10px; background: repeating-linear-gradient(135deg, var(--accent) 0 14px, var(--surface) 14px 28px, var(--navy) 28px 42px, var(--surface) 42px 56px); }
+
+.btn { display: inline-block; border: 0; cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; background: var(--accent); color: var(--accent-ink); padding: 13px 26px; border-radius: 4px; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+.view { padding-block: 56px 72px; }
+.eyebrow { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+.hero > * { min-width: 0; }
+.hero p.lead { font-size: 1.15rem; color: var(--muted); max-width: 46ch; margin: 20px 0 28px; }
+.hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hours { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: grid; gap: 14px; }
+.hours h3 { text-transform: uppercase; }
+.hours dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+.hours dt { color: var(--muted); }
+.hours dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
+.facts > * { min-width: 0; }
+.facts h3 { margin-bottom: 8px; }
+.facts p { color: var(--muted); }
+
+.price-list { margin-top: 32px; border-top: 2px solid var(--ink); }
+.price-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.price-row > * { min-width: 0; }
+.price-row .name { font-weight: 600; font-size: 1.1rem; }
+.price-row .desc { grid-column: 1; color: var(--muted); font-size: .95rem; }
+.price-row .sum { grid-row: 1; grid-column: 2; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price-row .dur { grid-column: 2; text-align: right; color: var(--muted); font-size: .85rem; }
+
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+.team > * { min-width: 0; }
+.master { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: var(--bg); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; }
+.master .role { color: var(--accent); font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+.master p { color: var(--muted); font-size: .95rem; }
+
+.contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; margin-top: 32px; align-items: start; }
+.contact-grid > * { min-width: 0; }
+.info { display: grid; gap: 22px; }
+.info h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; font-family: var(--font-body); font-weight: 600; }
+.info .val { font-size: 1.25rem; font-weight: 500; overflow-wrap: anywhere; }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 24px; display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.row > * { min-width: 0; }
+label { font-size: .85rem; font-weight: 600; }
+input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 11px 12px; width: 100%; min-width: 0; }
+input:focus, select:focus { border-color: var(--accent); }
+.note { font-size: .85rem; color: var(--muted); }
+.ok { background: var(--bg); border: 2px solid var(--navy); border-radius: 6px; padding: 16px; }
+.ok b { display: block; margin-bottom: 4px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--muted); font-size: .9rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .hero, .contact-grid { grid-template-columns: 1fr; }
+  .facts, .team { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; }
+  .view { padding-block: 40px 56px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home" id="logo"></a>
+    <nav aria-label="Разделы сайта">
+      <a href="#home" data-link="home">Главная</a>
+      <a href="#services" data-link="services">Услуги</a>
+      <a href="#team" data-link="team">Мастера</a>
+      <a href="#contacts" data-link="contacts">Запись</a>
+    </nav>
+  </div>
+</header>
+<div class="pole" aria-hidden="true"></div>
+
+<main>
+  <section class="view" id="home">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <p class="eyebrow" id="hero_eyebrow"></p>
+          <h1 id="hero_title"></h1>
+          <p class="lead" id="hero_lead"></p>
+          <div class="actions">
+            <a class="btn" href="#contacts">Записаться</a>
+            <a class="btn ghost" href="#services">Цены</a>
+          </div>
+        </div>
+        <aside class="hours" aria-label="Часы работы">
+          <h3>Часы работы</h3>
+          <dl id="hours"></dl>
+          <p class="note" id="hours_note"></p>
+        </aside>
+      </div>
+      <div class="facts" id="advantages"></div>
+    </div>
+  </section>
+
+  <section class="view" id="services" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Прайс</p>
+      <h2>Услуги и цены</h2>
+      <div class="price-list" id="price_list"></div>
+      <p style="margin-top:32px"><a class="btn" href="#contacts">Записаться</a></p>
+    </div>
+  </section>
+
+  <section class="view" id="team" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Команда</p>
+      <h2>Наши мастера</h2>
+      <div class="team" id="team_list"></div>
+    </div>
+  </section>
+
+  <section class="view" id="contacts" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Запись и контакты</p>
+      <h2>Записаться на стрижку</h2>
+      <div class="contact-grid">
+        <div class="info">
+          <div><h3>Телефон</h3><p class="val" id="c_phone"></p></div>
+          <div><h3>Telegram</h3><p class="val"><a id="c_tg" href="#" rel="noopener" target="_blank"></a></p></div>
+          <div><h3>Адрес</h3><p class="val" id="c_address"></p></div>
+          <div><h3>Часы работы</h3><p class="val" id="c_hours"></p></div>
+        </div>
+        <form id="booking" novalidate>
+          <div class="field"><label for="service">Услуга</label><select id="service"></select></div>
+          <div class="field"><label for="master">Мастер</label><select id="master"></select></div>
+          <div class="row">
+            <div class="field"><label for="date">Дата</label><input id="date" type="date"></div>
+            <div class="field"><label for="time">Время</label><select id="time"></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="name">Имя</label><input id="name" type="text" autocomplete="name" placeholder="Иван"></div>
+            <div class="field"><label for="phone">Телефон</label><input id="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
+          </div>
+          <button class="btn" type="submit">Записаться в Telegram</button>
+          <p class="note" id="msg" role="status">Откроется Telegram с готовым сообщением, останется нажать «Отправить».</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span id="footer"></span></div></footer>
+
+<script>
+(function () {
+  var ids = ["home", "services", "team", "contacts"];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function show() {
+    var id = location.hash.replace("#", "");
+    if (ids.indexOf(id) < 0) id = "home";
+    ids.forEach(function (v) { $(v).hidden = v !== id; });
+    document.querySelectorAll("[data-link]").forEach(function (a) {
+      if (a.getAttribute("data-link") === id) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function render(d) {
+    document.title = d.site_title || d.name;
+    var n = d.name || "";
+    var cut = n.length > 4 ? n.length - 2 : n.length;
+    $("logo").textContent = n.slice(0, cut);
+    if (cut < n.length) $("logo").appendChild(el("span", null, n.slice(cut)));
+
+    $("hero_eyebrow").textContent = d.hero_eyebrow || "";
+    $("hero_title").textContent = d.hero_title || "";
+    $("hero_lead").textContent = d.hero_lead || "";
+    $("hours_note").textContent = d.hours_note || "";
+
+    (d.hours || []).forEach(function (h) {
+      $("hours").appendChild(el("dt", null, h.days));
+      $("hours").appendChild(el("dd", null, h.time));
+    });
+    (d.advantages || []).forEach(function (a) {
+      var box = el("div");
+      box.appendChild(el("h3", null, a.title));
+      box.appendChild(el("p", null, a.text));
+      $("advantages").appendChild(box);
+    });
+    (d.services || []).forEach(function (s) {
+      var row = el("div", "price-row");
+      row.appendChild(el("span", "name", s.name));
+      row.appendChild(el("span", "sum", s.price));
+      row.appendChild(el("span", "desc", s.desc));
+      row.appendChild(el("span", "dur", s.duration));
+      $("price_list").appendChild(row);
+      $("service").appendChild(el("option", null, s.name + ", " + s.price));
+    });
+    $("master").appendChild(el("option", null, "Любой свободный"));
+    (d.team || []).forEach(function (m) {
+      var card = el("article", "master");
+      card.appendChild(el("div", "avatar", (m.name || "?").charAt(0)));
+      card.appendChild(el("h3", null, m.name));
+      card.appendChild(el("span", "role", m.role));
+      card.appendChild(el("p", null, m.text));
+      $("team_list").appendChild(card);
+      $("master").appendChild(el("option", null, m.name));
+    });
+
+    var tg = String(d.telegram || "").replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
+    $("c_phone").textContent = d.phone || "";
+    $("c_tg").textContent = "@" + tg;
+    $("c_tg").href = "https://t.me/" + encodeURIComponent(tg);
+    $("c_address").textContent = d.address || "";
+    $("c_hours").textContent = d.work_hours || "";
+    $("footer").textContent = d.footer || "";
+
+    var t = $("time");
+    for (var h = 10; h < 21; h++) {
+      ["00", "30"].forEach(function (m) {
+        t.appendChild(el("option", null, (h < 10 ? "0" : "") + h + ":" + m));
+      });
+    }
+    var now = new Date();
+    var iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    $("date").min = iso;
+    $("date").value = iso;
+
+    $("booking").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = $("name").value.trim();
+      var phone = $("phone").value.trim();
+      var msg = $("msg");
+      if (!name || phone.replace(/\D/g, "").length < 10) {
+        msg.textContent = "Укажите имя и телефон полностью, чтобы мастер мог вам перезвонить.";
+        return;
+      }
+      var text = "Здравствуйте! Хочу записаться.\nУслуга: " + $("service").value +
+        "\nМастер: " + $("master").value +
+        "\nДата: " + $("date").value + ", время: " + $("time").value +
+        "\nИмя: " + name + "\nТелефон: " + phone;
+      var url = "https://t.me/" + encodeURIComponent(tg) + "?text=" + encodeURIComponent(text);
+      msg.textContent = "Открываем Telegram. Если ничего не открылось, нажмите на @" + tg + " выше и напишите нам.";
+      window.open(url, "_blank");
+    });
+  }
+
+  window.addEventListener("hashchange", show);
+  fetch("content/site.json").then(function (r) { return r.json(); }).then(function (d) {
+    render(d);
+    show();
+  }).catch(function () {
+    document.querySelector("main").textContent = "Не удалось загрузить данные сайта.";
+  });
+})();
+</script>
+</body>
+</html>
